@@ -30,15 +30,32 @@ OCR and AI-ready search.
   learning Python, FastAPI and PostgreSQL through this project. I learn what I
   need for the current step, not everything at once.
 - **Use plain English and short sentences.** Explain what each new piece does
-  and why, in simple words. No jargon without a one-line explanation.
-- **Work in small steps.** One focused change at a time, each small enough
-  that I can read it, run it and understand it before we move on.
+  and why, in simple words. Define every new term the first time you use it.
+- **One step at a time.** One focused change at a time, each small enough
+  that I can read it, run it and understand it. After each step, stop and
+  wait for me to say "done" before starting the next one.
 - **I make the commits myself.** Don't commit or push. At the end of each step,
-  suggest a short commit message in the imperative ("Add poster CSV reader").
+  give me one ready-to-use commit message that follows standard practice:
+  imperative mood ("Add poster CSV reader"), a subject line under about 50
+  characters, and a short body saying *why* when the reason isn't obvious.
+  Each step should be one clean commit.
+- **Work on a branch per phase**, e.g. `phase-1-public-catalogue`, never
+  directly on `main`. `.env` and `data/raw/` are never committed.
 - **Tell me what I must understand.** After each step, list the 2–3 things I
   should be able to explain in an interview.
-- If I ask for something that would create technical debt or a hacky
-  workaround, push back and suggest the sound alternative.
+- **Run commands yourself** when you can. Never give me chained or
+  complicated terminal commands. You may start Docker Desktop when the
+  database tests need it.
+- **Change my files directly.** Never ask me to copy or move whole folders.
+- **Every backend change gets tests**, and all existing tests keep passing.
+- **Follow industry-standard practice.** Say clearly when something is a
+  shortcut or a temporary fix.
+- **Be honest.** If I ask for something that is a bad idea, or that would
+  create technical debt or a hacky workaround, say so and suggest the sound
+  alternative.
+- **UI:** clean, modern, uncluttered, mobile-first, and good with Bengali
+  text. The interface is English first; keep its text in one place so a
+  Bengali version can be added later.
 
 ## Code standards
 
@@ -195,8 +212,9 @@ converter also moved "w" (ি) after the next letter, so we move it back
 
 ## Data sources (in `data/raw/`, sample in `data/sample/`)
 
-The full catalogue is kept out of git (decision: the archive's data isn't
-published in full; visitors use the sample). Tests and CI use only
+The full catalogue is kept out of git; the repo has only the sample. The
+public website (Phase 1) shows the full catalogue (decision, 16 Nov 2026), so
+the deployed site loads `data/raw/`, never the sample. Tests and CI use only
 `data/sample/` and small inline CSVs. `tests/test_sample_data.py` checks that
 the sample still shows every fix and issue kind; rebuild it with
 `python scripts/make_sample.py data/raw data/sample` after reader changes.
@@ -225,6 +243,8 @@ Known source problems (flag, never guess): 61 rows share `189.9a (146)`;
 3. ~~PostgreSQL storage (SQLAlchemy, Alembic migrations)~~
 4. ~~Search API (FastAPI, trigram-indexed search, subject index)~~
 5. ~~Tests in CI (GitHub Actions) and Docker Compose~~
+   Next: Phase 1 of `docs/product-plan.md`, the public read-only catalogue
+   website (Next.js in `web/`), on the branch `phase-1-public-catalogue`.
 6. OCR for scanned items (Tesseract, Bengali + English)
 7. Stretch: semantic search with pgvector
 
