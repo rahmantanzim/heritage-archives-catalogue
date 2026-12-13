@@ -37,7 +37,7 @@ file and row number.
 | Before | After |
 |---|---|
 | 13 catalogue files in 8 different layouts | One PostgreSQL database of 35,254 records |
-| `Kv‡e`yj Bmjvg` (legacy Bijoy) | কাবেদুল ইসলাম (Unicode), in 1,232 records |
+| `Kv‡e`yj Bmjvg` (legacy Bijoy) | কাবেদুল ইসলাম (Unicode), in 1,202 records |
 | `জধলংযধযর টহরাবৎংরঃু` | Rajshahi University, in 513 records |
 | `189.1.(29A)`, `36 RAB (1)` | One ID format: `189.1/29a`, `36rab/1` |
 | Mistakes nobody could count | 348 problems listed by file and row, ready to fix |
@@ -82,6 +82,7 @@ Run it yourself: `python -m ha_catalogue.evaluation data/eval/conversion_eval.cs
       (posters, leaflets), theses, biography lists and index, subject index
 - [x] PostgreSQL storage with Alembic migrations
 - [x] Search API (FastAPI): English and Bengali, widened by the subject index
+- [x] Demo page: upload a CSV to get it fixed, and search the catalogue
 - [x] Tests in GitHub Actions against a real PostgreSQL
 - [x] One-command demo with Docker and a committed sample of the data
 - [ ] Data-quality report
@@ -96,7 +97,7 @@ catalogues) plus the subject index:
 |---|---|
 | Items loaded | 35,254 |
 | Subject index entries | 781 |
-| Items with legacy Bijoy text converted to Unicode | 1,232 |
+| Items with legacy Bijoy text converted to Unicode | 1,202 |
 | Items with English recovered from garbled Bengali letters | 513 |
 | Duplicate IDs found (kept and flagged) | 157 |
 | Data problems found, each with its file and row | 348 |
@@ -109,11 +110,17 @@ You only need [Docker](https://www.docker.com/products/docker-desktop/).
 git clone https://github.com/rahmantanzim/heritage-archives-catalogue.git
 cd heritage-archives-catalogue
 cp .env.example .env
-docker compose up
+docker compose up -d --build --wait
 ```
 
-When the log says `Uvicorn running`, open **http://localhost:8000/docs** and try
-`GET /api/v1/items` with `q` = `যশোর`, `Rajshahi University` or `posters`.
+Then open **http://localhost:8000**:
+
+- **Fix a file:** upload a CSV (try `data/sample/catalogue-256-posters.csv`), see every
+  change before and after, and download the fixed file.
+- **Search the catalogue:** try `যশোর`, `Nestle` or `posters`.
+
+The API has its own page at http://localhost:8000/docs. For a short tour, and help
+if something goes wrong, see [How to run the project](docs/how-to-run.md).
 
 This loads `data/sample/`: 1,123 real records chosen so every feature shows up
 (legacy Bijoy text, garbled English, duplicate and broken IDs, split rows).
@@ -126,6 +133,7 @@ kept out of the repository; it is available from Heritage Archives on request.
 | `GET /api/v1/items?q=posters` | Subject index terms widen the search to whole catalogues |
 | `GET /api/v1/items?catalogue=189.13` | All items in one catalogue |
 | `GET /api/v1/items/256/13` | One ID; returns every copy if the source has duplicates |
+| `POST /api/v1/clean-file` | Upload a CSV, get it back fixed, with a list of every change |
 | `GET /api/v1/issues/summary` | Data-quality problems found, by kind |
 
 ## Develop
