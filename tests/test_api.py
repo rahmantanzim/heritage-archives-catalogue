@@ -138,6 +138,31 @@ def test_search_bengali(client):
     assert _ids(client.get(f"{API}/items", params={"q": "যশোর"})) == ["189.22/1"]
 
 
+def test_search_words_can_be_in_any_order_and_in_different_fields(client):
+    # "exhibition" is in the title, "Rajshahi" in the publisher.
+    assert _ids(client.get(f"{API}/items", params={"q": "exhibition rajshahi"})) == ["256/222"]
+    assert _ids(client.get(f"{API}/items", params={"q": "ইতিহাস যশোর"})) == ["189.22/1"]
+
+
+def test_every_search_word_must_match(client):
+    assert client.get(f"{API}/items", params={"q": "exhibition যশোর"}).json()["total"] == 0
+
+
+def test_exact_phrase_is_listed_before_scattered_words(session_factory, client):
+    items = [
+        _item("1", "1", "University of Dhaka, history of Rajshahi", 2),
+        _item("1", "2", "Rajshahi University calendar", 3),
+    ]
+    with session_factory.begin() as session:
+        replace_all(session, ReadResult(items=items))
+    try:
+        response = client.get(f"{API}/items", params={"q": "rajshahi university"})
+        assert _ids(response) == ["1/2", "1/1"]
+    finally:
+        with session_factory.begin() as session:
+            replace_all(session, SAMPLE)
+
+
 def test_search_matches_either_form_of_the_same_letter(client):
     # Query with ড় as one character; the stored text uses ড + nukta.
     assert _ids(client.get(f"{API}/items", params={"q": "মস\u09dcক"})) == ["189.13/7"]

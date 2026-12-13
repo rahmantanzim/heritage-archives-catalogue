@@ -57,7 +57,7 @@ A filter is added only if the data supports it. Each option shows a count, for e
 
 | Stage | What it does | Notes |
 |---|---|---|
-| 1. Keyword search (done) | Finds words, tolerates small spelling differences | PostgreSQL trigram search (`pg_trgm`) |
+| 1. Keyword search (done) | Finds every item containing all the words, in any order. Spelling must match | PostgreSQL, made fast by a trigram index (`pg_trgm`) |
 | 2. Transliteration | Typing "Rabindranath" also finds রবীন্দ্রনাথ | Many researchers can't type Bengali |
 | 3. Meaning-based search | Finds items about the same idea in different words | Embeddings stored in PostgreSQL with `pgvector` |
 | 4. Hybrid ranking | Combines keyword and meaning scores | Keeps exact-name matches strong while adding meaning |
