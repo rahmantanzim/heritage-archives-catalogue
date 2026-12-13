@@ -13,17 +13,20 @@ let latestRequest = 0;
 const tidy = (text) => text.trim().replace(/\s+/g, " ");
 
 function itemCard(item) {
-  const card = make("li", "");
+  const card = make("li", "", item.fixes.length ? "fixed" : "");
   const heading = make("div", "", "card-heading");
   heading.append(make("span", item.item_id, "muted"));
   for (const fix of item.fixes) heading.append(make("span", TEXT.fixes[fix], "tag"));
-  card.append(heading, make("h3", item.title || TEXT.noTitle));
+  // A fix can also be in another field, such as the publisher.
+  const titleWasFixed = item.fixes.length > 0 && tidy(item.title_original) !== item.title;
+  card.append(
+    heading,
+    make("h3", item.title || TEXT.noTitle, titleWasFixed ? "fixed-text" : ""),
+  );
 
   const details = [item.subject, item.publisher, item.notes].filter(Boolean);
   if (details.length) card.append(make("div", details.join(" · "), "muted"));
-  if (item.fixes.length && tidy(item.title_original) !== item.title) {
-    card.append(labelledText(TEXT.before, item.title_original));
-  }
+  if (titleWasFixed) card.append(labelledText(TEXT.before, item.title_original));
   return card;
 }
 

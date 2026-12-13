@@ -13,9 +13,9 @@ export function make(tag, text, className = "") {
   return element;
 }
 
-export function labelledText(label, value) {
+export function labelledText(label, value, valueClass = "") {
   const line = make("div", "", "pair");
-  line.append(make("span", label, "muted"), make("span", value));
+  line.append(make("span", label, "muted"), make("span", value, valueClass));
   return line;
 }
 

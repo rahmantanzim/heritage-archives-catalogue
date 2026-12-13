@@ -5,7 +5,7 @@ import { TEXT } from "./text.js";
 const MAX_SHOWN = 100;
 
 function changeCard(change) {
-  const card = make("li", "");
+  const card = make("li", "", "fixed");
   const heading = make("div", "", "card-heading");
   heading.append(
     make("span", TEXT.place(change.row, change.column), "muted"),
@@ -14,7 +14,7 @@ function changeCard(change) {
   card.append(
     heading,
     labelledText(TEXT.before, change.before),
-    labelledText(TEXT.after, change.after),
+    labelledText(TEXT.after, change.after, "fixed-text"),
   );
   return card;
 }

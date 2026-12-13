@@ -1,10 +1,52 @@
+/* Fonts are stored here, not loaded from another site, so the page also works
+   offline. Licences: fonts/OFL-*.txt */
+@font-face {
+  font-family: "Lato";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/lato-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Lato";
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/lato-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/playfair-display-500.woff2") format("woff2");
+}
+
+/* Lato and Playfair Display have no Bengali letters. The range makes the
+   browser use this font for Bengali only. */
+@font-face {
+  font-family: "Noto Sans Bengali";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/noto-sans-bengali.woff2") format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}
+
 :root {
-  --text: #1d2522;
-  --muted: #5b6763;
-  --line: #d9dfdc;
-  --background: #ffffff;
-  --accent: #0b6b50;
+  /* Colours from the archive's own website, heritage-archives.org. */
+  --text: #242424;
+  --muted: #5c5c5c;
+  --line: #dcdcdc;
+  --background: #f5f5f5;
+  --surface: #ffffff;
+  --accent: #2f5d50;
+  --on-accent: #ffffff;
+  /* Fixed rows are tan, so they stand out from the green page. */
+  --fixed: #c49a6c;
+  --fixed-background: #f7f2ec;
+  --fixed-text: #ecd8bd;
   --error: #a8261c;
+  --body-font: "Lato", "Noto Sans Bengali", system-ui, sans-serif;
+  --heading-font: "Playfair Display", "Noto Sans Bengali", Georgia, serif;
 }
 
 * {
@@ -20,32 +62,61 @@ body {
   color: var(--text);
   background: var(--background);
   /* Bengali letters are taller than Latin ones, so lines need more room. */
-  font: 1rem/1.7 system-ui, "Noto Sans Bengali", "Bangla Sangam MN", "Nirmala UI", sans-serif;
+  font: 1.0625rem/1.7 var(--body-font);
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.banner {
+  padding: 1.75rem 1rem 2.75rem;
+  border-radius: 0 0 50% 50% / 0 0 2rem 2rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  font: 500 1.375rem/1.4 var(--heading-font);
+  text-align: center;
+}
+
+.banner p {
+  max-width: 40rem;
+  text-wrap: balance;
+  margin: 0 auto;
 }
 
 main {
-  max-width: 46rem;
+  max-width: 50rem;
   margin: 0 auto;
-  padding: 2rem 1rem 4rem;
+  padding: 0.5rem 1rem 4rem;
 }
 
 h1,
 h2,
 h3 {
+  color: var(--accent);
+  font-family: var(--heading-font);
+  font-weight: 500;
   line-height: 1.3;
   margin: 0 0 0.25rem;
 }
 
 h1 {
-  font-size: 1.6rem;
+  font-size: 1.625rem;
 }
 
 h2 {
-  font-size: 1.25rem;
+  font-size: 1.875rem;
 }
 
 h3 {
-  font-size: 1rem;
+  font-size: 1.375rem;
   margin-top: 2rem;
 }
 
@@ -67,7 +138,7 @@ section {
 
 label {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 0.25rem;
 }
 
@@ -81,26 +152,28 @@ input {
   flex: 1;
   min-width: 0;
   padding: 0.5rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--accent);
   border-radius: 6px;
+  color: inherit;
+  background: var(--surface);
   font: inherit;
 }
 
 button,
 .button {
   display: inline-block;
-  padding: 0.5rem 1.25rem;
+  padding: 0.5rem 1.75rem;
   border: 1px solid var(--accent);
-  border-radius: 6px;
+  border-radius: 999px;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
 button {
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--accent);
 }
 
@@ -120,25 +193,23 @@ button {
 nav {
   display: flex;
   gap: 1.5rem;
-  border-bottom: 1px solid var(--line);
 }
 
 nav a {
-  padding: 0.5rem 0;
-  border-bottom: 3px solid transparent;
-  color: var(--muted);
-  font-weight: 600;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--accent);
   text-decoration: none;
 }
 
 nav a[aria-current] {
   border-color: var(--accent);
-  color: var(--text);
 }
 
 .cards h3 {
   margin: 0;
-  line-height: 1.6;
+  color: var(--text);
+  font: 700 1.0625rem/1.6 var(--body-font);
 }
 
 #examples {
@@ -160,7 +231,7 @@ button:disabled {
 
 .status {
   margin-top: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .cards {
@@ -170,9 +241,29 @@ button:disabled {
 }
 
 .cards li {
-  padding: 0.875rem 0;
-  border-top: 1px solid var(--line);
+  margin-top: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
   overflow-wrap: anywhere;
+}
+
+/* A row the program fixed. The tag says so in words too, so the highlight
+   doesn't depend on seeing colour. */
+.cards .fixed {
+  border-color: var(--fixed);
+  border-left-width: 6px;
+  background: var(--fixed-background);
+}
+
+.fixed-text {
+  justify-self: start;
+  width: fit-content;
+  padding: 0 0.375rem;
+  border-radius: 4px;
+  background: var(--fixed-text);
+  font-weight: 700;
 }
 
 .card-heading {
@@ -184,8 +275,11 @@ button:disabled {
 }
 
 .tag {
-  color: var(--accent);
-  font-weight: 600;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--fixed);
+  font-weight: 700;
 }
 
 .pair {

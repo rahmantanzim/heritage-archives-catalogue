@@ -9,16 +9,18 @@
     <script type="module" src="/static/app.js"></script>
   </head>
   <body>
-    <main>
-      <header>
-        <h1 data-text="title"></h1>
-        <p class="muted" data-text="intro"></p>
-        <nav>
-          <a href="#fix" data-text="cleanHeading"></a>
-          <a href="#search" data-text="searchHeading"></a>
-        </nav>
-      </header>
+    <header class="site-header">
+      <h1 data-text="title"></h1>
+      <nav>
+        <a href="#fix" data-text="cleanHeading"></a>
+        <a href="#search" data-text="searchHeading"></a>
+      </nav>
+    </header>
+    <div class="banner">
+      <p data-text="intro"></p>
+    </div>
 
+    <main>
       <section id="fix-view" aria-labelledby="clean-heading">
         <h2 id="clean-heading" data-text="cleanHeading"></h2>
         <p class="muted" data-text="cleanHelp"></p>

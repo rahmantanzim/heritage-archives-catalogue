@@ -5,6 +5,7 @@ No database is needed: an upload is cleaned in memory and never stored.
 
 import csv
 import io
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -157,3 +158,10 @@ def test_page_and_its_files_are_served(client):
     assert "clean-form" in client.get("/").text
     for name in ("app.js", "clean.js", "dom.js", "search.js", "text.js", "style.css"):
         assert client.get(f"/static/{name}").status_code == 200
+
+
+def test_every_font_the_page_uses_is_served(client):
+    fonts = re.findall(r'url\("(fonts/[^"]+)"\)', client.get("/static/style.css").text)
+    assert fonts
+    for font in fonts:
+        assert client.get(f"/static/{font}").status_code == 200, font
