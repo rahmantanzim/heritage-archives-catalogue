@@ -181,6 +181,15 @@ _CROSS_REFERENCE = re.compile(r"^\(?(?:also\s+)?see\b", re.IGNORECASE)
 # also writes Bengali in capitals ("GK" = এক, "FY" = ঋণ, "GBW" = এইড), but in
 # this catalogue only 4+ capital letters are always English.
 _ACRONYM = re.compile(r"^\(?[A-Z]{4,}\)?[.,:;)]*$")
+# English names can run straight into Bijoy with no comma between them:
+# "Madan Gopal Saha (m¤úv.)". One English-looking word proves nothing ("Ges" is
+# এবং), so we keep a run only if it has two capitalised ones, and not just
+# tiny ones ("Dgi (Aby.)" is উমর (অনু.)).
+_NAME_WORD = re.compile(r"^[(\[]?([A-Z][a-z]{2,})[)\].|]*$")
+_NAME_ABBREVIATION = re.compile(r"^\(?(?:Ltd|Md|Dr|Mr|Mrs|Prof|Vol)\b[.)]*$")
+_NAME_LINK = frozenset({"of", "and", "the", "in", "for", "on", "to", "&"})
+_MIN_NAME_WORDS = 2
+_MIN_LONGEST_NAME_WORD = 4  # letters
 _WHITESPACE = re.compile(r"(\s+)")
 # Short Bijoy words like "Ryb" (জুন) can pass the English test, so a
 # section needs at least this many letters to be kept as English.
@@ -196,12 +205,43 @@ def _keep_as_english(section: str) -> bool:
     return letters >= _MIN_ENGLISH_SECTION_LETTERS and reads_as_english(section)
 
 
+def _name_word(token: str) -> str | None:
+    """The word inside `token` if it looks like part of an English name."""
+    match = _NAME_WORD.match(token)
+    return match.group(1) if match and reads_as_english(match.group(1)) else None
+
+
+def _english_name_positions(tokens: list[str]) -> set[int]:
+    """Positions of the tokens that belong to an English name or phrase."""
+    keep: set[int] = set()
+    run: list[int] = []
+    for index, token in enumerate([*tokens, ""]):
+        if token.isspace():
+            continue
+        is_name = _name_word(token) or _NAME_ABBREVIATION.match(token)
+        if is_name or (run and token in _NAME_LINK):
+            run.append(index)
+            continue
+        while run and tokens[run[-1]] in _NAME_LINK:  # a name can't end in "of"
+            run.pop()
+        names = [name for position in run if (name := _name_word(tokens[position]))]
+        if (
+            len(names) >= _MIN_NAME_WORDS
+            and max(len(name) for name in names) >= _MIN_LONGEST_NAME_WORD
+        ):
+            keep.update(run)
+        run = []
+    return keep
+
+
 def _convert_bijoy_section(section: str) -> str:
-    """Convert a Bijoy section, keeping English acronyms inside it."""
+    """Convert a Bijoy section, keeping English names and acronyms inside it."""
     pieces: list[str] = []
     pending = ""
-    for token in _WHITESPACE.split(section):
-        if _ACRONYM.match(token):
+    tokens = _WHITESPACE.split(section)
+    english = _english_name_positions(tokens)
+    for index, token in enumerate(tokens):
+        if index in english or _ACRONYM.match(token):
             pieces.append(to_unicode(pending) if pending.strip() else pending)
             pieces.append(token)
             pending = ""

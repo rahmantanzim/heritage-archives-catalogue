@@ -38,7 +38,7 @@ file and row number.
 |---|---|
 | 13 catalogue files in 8 different layouts | One PostgreSQL database of 35,254 records |
 | `Kv‡e`yj Bmjvg` (legacy Bijoy) | কাবেদুল ইসলাম (Unicode), in 1,202 records |
-| `জধলংযধযর টহরাবৎংরঃু` | Rajshahi University, in 513 records |
+| `জধলংযধযর টহরাবৎংরঃু` | Rajshahi University, in 389 records |
 | `189.1.(29A)`, `36 RAB (1)` | One ID format: `189.1/29a`, `36rab/1` |
 | Mistakes nobody could count | 348 problems listed by file and row, ready to fix |
 | One catalogue table at a time | One search across all catalogues, Bengali or English, in under 100 ms |
@@ -61,6 +61,9 @@ the open-source converter; fixing them raised accuracy:
 Two of the four remaining errors are typing mistakes in the source. CI fails
 if accuracy ever drops below the saved baseline (`data/eval/baseline.json`).
 Run it yourself: `python -m ha_catalogue.evaluation data/eval/conversion_eval.csv`.
+
+The 200 cells have a blind spot: cells with fewer than four letters were left out, so
+they could not show the damaged dates described under "Garbled English" below.
 
 ## Why it matters
 
@@ -98,7 +101,7 @@ catalogues) plus the subject index:
 | Items loaded | 35,254 |
 | Subject index entries | 781 |
 | Items with legacy Bijoy text converted to Unicode | 1,202 |
-| Items with English recovered from garbled Bengali letters | 513 |
+| Items with English recovered from garbled Bengali letters | 389 |
 | Duplicate IDs found (kept and flagged) | 157 |
 | Data problems found, each with its file and row | 348 |
 
@@ -169,6 +172,9 @@ rebuilds the sample.
 
 ## How the conversion works
 
+For a walk through the whole code, following two real records, see
+[How the code works](docs/how-it-works.md).
+
 See [`src/ha_catalogue/encoding.py`](src/ha_catalogue/encoding.py). The
 `bijoy2unicode` library does most of the work, but it places the reph (র্)
 wrongly and crashes when a line ends with one, and it maps a few characters
@@ -180,8 +186,11 @@ rule was found by checking real catalogue lines, and each one is a test case.
 Some English cells were run through a Bijoy converter by mistake, so
 "Rajshahi University" became `জধলংযধযর টহরাবৎংরঃু`. The mistake can be reversed
 letter by letter. See [`garbled_english.py`](src/ha_catalogue/garbled_english.py).
-A result is only accepted when it reads as English, so real Bengali such as
-`রাজশাহী` is never touched. 513 items were recovered this way. A cell is only treated as garbled when it has no real English letters in it, because the converter garbled whole cells.
+A result is only accepted when it reads as English **and** the Bengali has signs of
+garbling, such as spellings that are impossible in Bengali. The second check matters: an
+earlier version had only the first, and turned real dates like `১০ জুন, ০৫` into
+`10 Ryb, 05` in 113 cells. 389 items are recovered this way. A cell that contains real
+English letters is never treated as garbled, because the converter garbled whole cells.
 
 ## Roadmap
 

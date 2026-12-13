@@ -99,6 +99,18 @@ def test_normalize_passes_english_through():
         ),
         # A label like "(S)" is kept.
         ("(S) evgbWv½v eûgyLx RbKj¨vY msN", "(S) বামনডাঙ্গা বহুমুখী জনকল্যাণ সংঘ"),
+        # An English name with Bijoy right after it, no comma between
+        # (catalogue 190-242, row 413; 37-130, item 47/238).
+        (
+            "Madan Gopal Saha (m¤úv.), evsjv‡`k K…wl M‡elYv Bbw÷wUDU, 2017|",
+            "Madan Gopal Saha (সম্পা.), বাংলাদেশ কৃষি গবেষণা ইনস্টিটিউট, ২০১৭।",
+        ),
+        (
+            "United Insurance Company Ltd., 1993. (wPÎKg©)",
+            "United Insurance Company Ltd., ১৯৯৩. (চিত্রকর্ম)",
+        ),
+        # One English-looking word is not enough: "Ges" is এবং.
+        ("wkÿv Ges M‡elYv", "শিক্ষা এবং গবেষণা"),
         # Cross-references stay in English.
         ("evsjv GKv‡Wgx, 2002| see 400.13 (93)", "বাংলা একাডেমী, ২০০২। see 400.13 (93)"),
     ],

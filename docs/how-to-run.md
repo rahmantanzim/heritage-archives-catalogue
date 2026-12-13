@@ -41,7 +41,7 @@ docker compose down
 
 1. **See the problem.** Open `data/sample/catalogue-256-posters.csv` in a text
    editor and go to line 10. `ঘবংঃষব ঘওউঙ` is meant to be "Nestle NIDO".
-2. **Fix a file.** On the first page, upload that same file. 14 cells are fixed, and
+2. **Fix a file.** On the first page, upload that same file. 12 cells are fixed, and
    each one is shown before and after.
 3. **Fix old Bengali.** Upload `data/sample/catalogue-190-242.csv`. 23 cells of
    unreadable Bijoy text become Bengali.

@@ -165,7 +165,9 @@ showing they're wrong:
 - Text that already contains Unicode Bengali is never treated as Bijoy.
 - Cells can mix English and Bijoy. `normalize()` splits a cell at `, ; :` and
   before `see`, and converts only the Bijoy sections. Cross-references
-  (`see 400.13 (93)`) and labels like `(S)` are kept as written.
+  (`see 400.13 (93)`) and labels like `(S)` are kept as written. Inside a Bijoy
+  section, two or more capitalised English words together are kept ("Madan Gopal
+  Saha (m¤úv.)"); one alone is not, since "Ges" is এবং.
 - The library crashes on some short strings. `to_unicode()` pads with two
   spaces and strips them after.
 - Found by the evaluation (Nov 2026, accuracy 91% -> 98%): `Í` is always ত
@@ -202,8 +204,14 @@ hand-checked by Tanzim (Y, or N + the correct text). Built once by
 
 Some English cells were run through a Bijoy converter, e.g. "Nestle NIDO"
 became `ঘবংঃষব ঘওউঙ`. `garbled_english.py` maps each letter back and accepts the
-result only if `english.reads_as_english()` passes. Real Bengali like
-`রাজশাহী` maps to `ivRkvnx`, which fails that test and is left alone. The
+result only if `english.reads_as_english()` passes AND the Bengali looks garbled
+(`_looks_garbled()`). Reading as English is not enough: `জুন` -> "Ryb", `উৎসব` ->
+"Drme", `রুহুল হক` -> "iynyj nK" (113 real cells were damaged until Dec 2026).
+Evidence of garbling: spellings impossible in Bengali (word starts with ড় ৎ ং ঃ;
+অ or ঊ inside a word; vowel sign after a vowel or ং), 5+ letters with no vowel
+sign, a common English word or month, or a 4+ capital acronym. When unsure,
+leave the text alone. The evaluation set skips cells under 4 letters, so it
+can't catch this kind of mistake: check changes against the full catalogue. The
 converter also moved "w" (ি) after the next letter, so we move it back
 ("Neswpaper" -> "Newspaper").
 

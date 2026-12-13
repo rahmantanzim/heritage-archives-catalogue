@@ -19,6 +19,12 @@ from ha_catalogue.garbled_english import recover_english
         ("৩ৎফ অৎঃ ঊীযরনরঃরড়হ", "3rd Art Exhibition"),
         # A doubled ু was "zz" (found by the evaluation)
         ("গ.অ. জধুুধয়ঁব", "M.A. Razzaque"),
+        # Short words: recognised by a common English word or a month.
+        ("ঞযব উধরষু ঝঃধৎ", "The Daily Star"),
+        ("২৭-ঔঁষ-০৮", "27-Jul-08"),
+        # Capitals: অ (A) inside a word
+        ("টঝঅওউ", "USAID"),
+        ("অখজউ", "ALRD"),
     ],
 )
 def test_recovers_english(garbled, english):
@@ -39,6 +45,18 @@ def test_recovers_english(garbled, english):
         "Art and Artist অভিধান",
         "(S) ধরলা: 17th Installation Ceremony",
         "15ই June 2013",
+        # Real Bengali whose reversed letters look like English
+        # ("Wv. iynyj nK", "10 Ryb, 05", "eB Drme", "jyrdi ingvb", "Drme").
+        "ডা. রুহুল হক",  # catalogue 256
+        "ডা; রুহুল হক",
+        "১০ জুন, ০৫",
+        "বই উৎসব",
+        "লুৎফর রহমান",  # catalogue 180
+        "উৎসব",
+        "করুন",
+        "এবং",
+        "গণকবর",
+        "টকটক",
         # Bengali digits alone are not garbled English.
         "SOC ২১০৭",
     ],
