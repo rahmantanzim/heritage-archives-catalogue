@@ -30,15 +30,32 @@ OCR and AI-ready search.
   learning Python, FastAPI and PostgreSQL through this project. I learn what I
   need for the current step, not everything at once.
 - **Use plain English and short sentences.** Explain what each new piece does
-  and why, in simple words. No jargon without a one-line explanation.
-- **Work in small steps.** One focused change at a time, each small enough
-  that I can read it, run it and understand it before we move on.
+  and why, in simple words. Define every new term the first time you use it.
+- **One step at a time.** One focused change at a time, each small enough
+  that I can read it, run it and understand it. After each step, stop and
+  wait for me to say "done" before starting the next one.
 - **I make the commits myself.** Don't commit or push. At the end of each step,
-  suggest a short commit message in the imperative ("Add poster CSV reader").
+  give me one ready-to-use commit message that follows standard practice:
+  imperative mood ("Add poster CSV reader"), a subject line under about 50
+  characters, and a short body saying *why* when the reason isn't obvious.
+  Each step should be one clean commit.
+- **Work on a branch per phase**, e.g. `phase-1-public-catalogue`, never
+  directly on `main`. `.env` and `data/raw/` are never committed.
 - **Tell me what I must understand.** After each step, list the 2–3 things I
   should be able to explain in an interview.
-- If I ask for something that would create technical debt or a hacky
-  workaround, push back and suggest the sound alternative.
+- **Run commands yourself** when you can. Never give me chained or
+  complicated terminal commands. You may start Docker Desktop when the
+  database tests need it.
+- **Change my files directly.** Never ask me to copy or move whole folders.
+- **Every backend change gets tests**, and all existing tests keep passing.
+- **Follow industry-standard practice.** Say clearly when something is a
+  shortcut or a temporary fix.
+- **Be honest.** If I ask for something that is a bad idea, or that would
+  create technical debt or a hacky workaround, say so and suggest the sound
+  alternative.
+- **UI:** clean, modern, uncluttered, mobile-first, and good with Bengali
+  text. The interface is English first; keep its text in one place so a
+  Bengali version can be added later.
 
 ## Code standards
 
@@ -105,6 +122,7 @@ src/ha_catalogue/
   english.py          # "does this Latin text read as English?" test
   garbled_english.py  # undo English that was wrongly turned into Bengali letters
   cleaning.py         # clean_cell(): the one function readers use to clean text
+  clean_file.py       # clean any uploaded CSV, cell by cell; stores nothing
   ids.py              # parse the many ID formats into catalogue + number
   models.py           # CatalogueItem, SubjectEntry, Issue, ReadResult
   quality.py          # checks across all items (duplicate IDs)
@@ -120,8 +138,10 @@ src/ha_catalogue/
   db.py               # SQLAlchemy tables: items, subjects, issues
   text.py             # search_key(): NFC + casefold, used for load and search
   load.py             # replace all data in one transaction; `python -m ha_catalogue.load`
-  search.py           # search logic (no HTTP), subject-index widening
+  search.py           # search logic (no HTTP): every word must match, phrases first,
+                      #   widened by the subject index
   api.py              # FastAPI app factory: create_app()
+  static/             # demo page served at /; all its words are in text.js
   evaluation.py       # accuracy against the hand-checked set in data/eval/
 migrations/           # Alembic; one file per schema change, never edit published ones
 tests/            # pytest tests, one file per module
@@ -145,7 +165,9 @@ showing they're wrong:
 - Text that already contains Unicode Bengali is never treated as Bijoy.
 - Cells can mix English and Bijoy. `normalize()` splits a cell at `, ; :` and
   before `see`, and converts only the Bijoy sections. Cross-references
-  (`see 400.13 (93)`) and labels like `(S)` are kept as written.
+  (`see 400.13 (93)`) and labels like `(S)` are kept as written. Inside a Bijoy
+  section, two or more capitalised English words together are kept ("Madan Gopal
+  Saha (m¤úv.)"); one alone is not, since "Ges" is এবং.
 - The library crashes on some short strings. `to_unicode()` pads with two
   spaces and strips them after.
 - Found by the evaluation (Nov 2026, accuracy 91% -> 98%): `Í` is always ত
@@ -153,6 +175,9 @@ showing they're wrong:
   placed before; `ª¨` is ্র then ্য; 4+ capital letters inside Bijoy are
   English acronyms (RDRS, TMSS) but 2-3 are often Bengali (GK = এক, FY = ঋণ);
   a doubled ু in garbled English is "zz" (Razzaque).
+- A capital after a small letter is only weak evidence of Bijoy. `PhD` and
+  `JesminChowdhury` (missing space) are English: if the text reads as English
+  once the space is put back, it is left alone (Dec 2026, 30 records fixed).
 - Some errors are in the source itself (e.g. `AeR©vfvi`, where the typist put
   the reph on the wrong letter). Flag these for human review. Don't guess.
 
@@ -179,8 +204,14 @@ hand-checked by Tanzim (Y, or N + the correct text). Built once by
 
 Some English cells were run through a Bijoy converter, e.g. "Nestle NIDO"
 became `ঘবংঃষব ঘওউঙ`. `garbled_english.py` maps each letter back and accepts the
-result only if `english.reads_as_english()` passes. Real Bengali like
-`রাজশাহী` maps to `ivRkvnx`, which fails that test and is left alone. The
+result only if `english.reads_as_english()` passes AND the Bengali looks garbled
+(`_looks_garbled()`). Reading as English is not enough: `জুন` -> "Ryb", `উৎসব` ->
+"Drme", `রুহুল হক` -> "iynyj nK" (113 real cells were damaged until Dec 2026).
+Evidence of garbling: spellings impossible in Bengali (word starts with ড় ৎ ং ঃ;
+অ or ঊ inside a word; vowel sign after a vowel or ং), 5+ letters with no vowel
+sign, a common English word or month, or a 4+ capital acronym. When unsure,
+leave the text alone. The evaluation set skips cells under 4 letters, so it
+can't catch this kind of mistake: check changes against the full catalogue. The
 converter also moved "w" (ি) after the next letter, so we move it back
 ("Neswpaper" -> "Newspaper").
 
@@ -195,8 +226,9 @@ converter also moved "w" (ি) after the next letter, so we move it back
 
 ## Data sources (in `data/raw/`, sample in `data/sample/`)
 
-The full catalogue is kept out of git (decision: the archive's data isn't
-published in full; visitors use the sample). Tests and CI use only
+The full catalogue is kept out of git; the repo has only the sample. The
+public website (Phase 1) shows the full catalogue (decision, 16 Nov 2026), so
+the deployed site loads `data/raw/`, never the sample. Tests and CI use only
 `data/sample/` and small inline CSVs. `tests/test_sample_data.py` checks that
 the sample still shows every fix and issue kind; rebuild it with
 `python scripts/make_sample.py data/raw data/sample` after reader changes.
@@ -225,6 +257,8 @@ Known source problems (flag, never guess): 61 rows share `189.9a (146)`;
 3. ~~PostgreSQL storage (SQLAlchemy, Alembic migrations)~~
 4. ~~Search API (FastAPI, trigram-indexed search, subject index)~~
 5. ~~Tests in CI (GitHub Actions) and Docker Compose~~
+   Next: Phase 1 of `docs/product-plan.md`, the public read-only catalogue
+   website (Next.js in `web/`), on the branch `phase-1-public-catalogue`.
 6. OCR for scanned items (Tesseract, Bengali + English)
 7. Stretch: semantic search with pgvector
 

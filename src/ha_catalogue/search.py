@@ -1,7 +1,8 @@
 """Search the catalogue.
 
-A search matches text anywhere in an item's ID, title, subject, publisher
-or notes. If the search words are also a term in the subject index (for
+A search looks in an item's ID, title, subject, publisher and notes. Every
+word must appear, in any order. Items with the words side by side, exactly
+as typed, are listed first. If the search words are also a term in the subject index (for
 example "Posters" -> catalogue 256), every item in those catalogues
 matches too, listed after the direct text matches.
 """
@@ -10,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sqlalchemy import ColumnElement, case, false, func, or_, select
+from sqlalchemy import ColumnElement, and_, case, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from ha_catalogue.db import IssueRow, ItemRow, SubjectRow
@@ -41,6 +42,12 @@ def escape_like(text: str) -> str:
     return text
 
 
+def _contains(key: str) -> ColumnElement[bool]:
+    # search_text is already normalized and lower-cased, so plain LIKE is
+    # enough, and it can use the trigram index.
+    return ItemRow.search_text.like(f"%{escape_like(key)}%", escape=_LIKE_ESCAPE)
+
+
 def _in_catalogue(catalogue: str) -> ColumnElement[bool]:
     """Match the catalogue itself and its sub-catalogues (189 -> 189.13)."""
     return or_(
@@ -60,16 +67,16 @@ def _subject_catalogues(session: Session, key: str) -> tuple[str, ...]:
 
 def search_items(session: Session, query: SearchQuery) -> SearchPage:
     conditions: list[ColumnElement[bool]] = []
-    text_match: ColumnElement[bool] = false()
+    phrase_match: ColumnElement[bool] = false()
+    words_match: ColumnElement[bool] = false()
     subject_catalogues: tuple[str, ...] = ()
 
     if query.text and query.text.strip():
         key = search_key(query.text)
-        # search_text is already normalized and lower-cased, so plain LIKE
-        # is enough, and it can use the trigram index.
-        text_match = ItemRow.search_text.like(f"%{escape_like(key)}%", escape=_LIKE_ESCAPE)
+        phrase_match = _contains(key)
+        words_match = and_(*(_contains(word) for word in key.split()))
         subject_catalogues = _subject_catalogues(session, key)
-        conditions.append(or_(text_match, *(_in_catalogue(c) for c in subject_catalogues)))
+        conditions.append(or_(words_match, *(_in_catalogue(c) for c in subject_catalogues)))
 
     if query.catalogue:
         conditions.append(_in_catalogue(query.catalogue.strip().lower()))
@@ -79,7 +86,7 @@ def search_items(session: Session, query: SearchQuery) -> SearchPage:
         select(ItemRow)
         .where(*conditions)
         .order_by(
-            case((text_match, 0), else_=1),
+            case((phrase_match, 0), (words_match, 1), else_=2),
             ItemRow.source,
             ItemRow.source_row,
         )

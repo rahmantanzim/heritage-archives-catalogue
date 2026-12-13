@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Heritage Archives Catalogue</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <h1 data-text="title"></h1>
+      <nav>
+        <a href="#fix" data-text="cleanHeading"></a>
+        <a href="#search" data-text="searchHeading"></a>
+      </nav>
+    </header>
+    <div class="banner">
+      <p data-text="intro"></p>
+    </div>
+
+    <main>
+      <section id="fix-view" aria-labelledby="clean-heading">
+        <h2 id="clean-heading" data-text="cleanHeading"></h2>
+        <p class="muted" data-text="cleanHelp"></p>
+        <form id="clean-form">
+          <label for="file" data-text="fileLabel"></label>
+          <div class="controls">
+            <input id="file" name="file" type="file" accept=".csv,text/csv" required />
+            <button type="submit" data-text="cleanButton"></button>
+          </div>
+        </form>
+
+        <p id="clean-status" class="status" role="status"></p>
+
+        <div id="clean-result" hidden>
+          <a id="download" class="button" data-text="downloadButton"></a>
+          <div id="changes" hidden>
+            <h3 data-text="changesHeading"></h3>
+            <p id="changes-note" class="muted"></p>
+            <ol id="change-list" class="cards"></ol>
+          </div>
+          <div id="problems" hidden>
+            <h3 data-text="problemsHeading"></h3>
+            <ol id="problem-list" class="cards"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="search-view" aria-labelledby="search-heading" hidden>
+        <h2 id="search-heading" data-text="searchHeading"></h2>
+        <p class="muted" data-text="searchHelp"></p>
+        <form id="search-form">
+          <label for="q" data-text="searchLabel"></label>
+          <div class="controls">
+            <input id="q" name="q" type="search" maxlength="200" required />
+            <button type="submit" data-text="searchButton"></button>
+          </div>
+        </form>
+        <p id="examples" class="muted"><span data-text="examplesLabel"></span></p>
+
+        <p id="search-status" class="status" role="status"></p>
+        <p id="subject-note" class="muted"></p>
+        <ol id="item-list" class="cards"></ol>
+        <button id="more" class="button" type="button" data-text="moreButton" hidden></button>
+      </section>
+    </main>
+  </body>
+</html>
