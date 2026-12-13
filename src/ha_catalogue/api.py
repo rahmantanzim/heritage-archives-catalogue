@@ -2,6 +2,10 @@
 
 Run:  uvicorn ha_catalogue.api:create_app --factory --reload
 Docs: http://127.0.0.1:8000/docs
+
+Every data route lives under /api/v1. The version is in the path so a
+future /api/v2 can change the responses without breaking the website.
+/health stays at the root: it checks the server, not the API version.
 """
 
 from __future__ import annotations
@@ -9,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
@@ -18,6 +22,7 @@ from ha_catalogue.db import make_engine, make_session_factory
 from ha_catalogue.search import SearchQuery, find_by_id, issue_counts, search_items
 from ha_catalogue.settings import get_settings
 
+API_PREFIX = "/api/v1"
 MAX_PAGE_SIZE = 100
 DEFAULT_PAGE_SIZE = 20
 MAX_QUERY_LENGTH = 200
@@ -80,7 +85,9 @@ def create_app(session_factory: sessionmaker | None = None) -> FastAPI:
         session.execute(text("SELECT 1"))
         return HealthOut(status="ok")
 
-    @app.get("/items")
+    api = APIRouter(prefix=API_PREFIX)
+
+    @api.get("/items")
     def search(
         session: SessionDep,
         q: Annotated[str | None, Query(max_length=MAX_QUERY_LENGTH)] = None,
@@ -99,15 +106,16 @@ def create_app(session_factory: sessionmaker | None = None) -> FastAPI:
             items=[ItemOut.model_validate(item) for item in page.items],
         )
 
-    @app.get("/items/{catalogue}/{number}")
+    @api.get("/items/{catalogue}/{number}")
     def get_item(session: SessionDep, catalogue: str, number: str) -> list[ItemOut]:
         items = find_by_id(session, catalogue, number)
         if not items:
             raise HTTPException(status_code=404, detail=f"No item {catalogue}/{number}")
         return [ItemOut.model_validate(item) for item in items]
 
-    @app.get("/issues/summary")
+    @api.get("/issues/summary")
     def issues_summary(session: SessionDep) -> dict[str, int]:
         return issue_counts(session)
 
+    app.include_router(api)
     return app

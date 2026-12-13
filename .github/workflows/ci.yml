@@ -60,7 +60,7 @@ jobs:
       - name: Check the API answers
         run: |
           curl -fsS http://127.0.0.1:8000/health
-          curl -fsS "http://127.0.0.1:8000/items?q=posters&limit=1" \
+          curl -fsS "http://127.0.0.1:8000/api/v1/items?q=posters&limit=1" \
             | python3 -c "import json, sys; assert json.load(sys.stdin)['total'] > 0"
 
       - name: Show logs

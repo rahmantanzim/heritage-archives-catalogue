@@ -113,7 +113,7 @@ docker compose up
 ```
 
 When the log says `Uvicorn running`, open **http://localhost:8000/docs** and try
-`GET /items` with `q` = `যশোর`, `Rajshahi University` or `posters`.
+`GET /api/v1/items` with `q` = `যশোর`, `Rajshahi University` or `posters`.
 
 This loads `data/sample/`: 1,123 real records chosen so every feature shows up
 (legacy Bijoy text, garbled English, duplicate and broken IDs, split rows).
@@ -122,11 +122,11 @@ kept out of the repository; it is available from Heritage Archives on request.
 
 | Endpoint | What it does |
 |---|---|
-| `GET /items?q=যশোর` | Search titles, subjects, publishers and notes (Bengali or English) |
-| `GET /items?q=posters` | Subject index terms widen the search to whole catalogues |
-| `GET /items?catalogue=189.13` | All items in one catalogue |
-| `GET /items/256/13` | One ID; returns every copy if the source has duplicates |
-| `GET /issues/summary` | Data-quality problems found, by kind |
+| `GET /api/v1/items?q=যশোর` | Search titles, subjects, publishers and notes (Bengali or English) |
+| `GET /api/v1/items?q=posters` | Subject index terms widen the search to whole catalogues |
+| `GET /api/v1/items?catalogue=189.13` | All items in one catalogue |
+| `GET /api/v1/items/256/13` | One ID; returns every copy if the source has duplicates |
+| `GET /api/v1/issues/summary` | Data-quality problems found, by kind |
 
 ## Develop
 
