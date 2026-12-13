@@ -160,3 +160,20 @@ def test_converts_patterns_found_by_evaluation(bijoy, expected):
 )
 def test_keeps_english_acronyms_inside_bijoy(raw, expected):
     assert normalize(raw).text == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "PhD",  # catalogue 82, degree column
+        "Najma JesminChowdhury",  # 36 PC biography index: the space is missing
+    ],
+)
+def test_english_with_a_capital_inside_a_word_is_not_bijoy(text):
+    assert not is_bijoy(text)
+    assert normalize(text).text == text
+
+
+@pytest.mark.parametrize("text", ["AvRKvj", "XvKv wek^we`¨vjq", "KvwiZvm|"])
+def test_bijoy_with_capitals_inside_words_is_still_detected(text):
+    assert is_bijoy(text)

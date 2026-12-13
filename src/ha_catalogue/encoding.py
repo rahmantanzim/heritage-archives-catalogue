@@ -47,6 +47,13 @@ _DARI = "|"
 _MIXED_CASE = re.compile(r"[a-z][A-Z]")
 _WORD = re.compile(r"[A-Za-z]{3,}")
 
+# ...but two English words typed with no space between them do
+# ("JesminChowdhury"). This finds the place where the space is missing.
+_MISSING_SPACE = re.compile(r"(?<=[a-z])(?=[A-Z])")
+# Real English words with a capital inside. "PhD" fills the degree column of
+# catalogue 82; as Bijoy it would be the meaningless চযউ.
+_ENGLISH_MIXED_CASE = frozenset({"PhD"})
+
 _BENGALI_BLOCK = re.compile("[\u0980-\u09ff]")
 
 
@@ -64,11 +71,13 @@ def is_bijoy(text: str) -> bool:
         return False
     if any(_is_bijoy_mark(ch) for ch in text):
         return True
-    words = _WORD.findall(text)
+    words = [word for word in _WORD.findall(text) if word not in _ENGLISH_MIXED_CASE]
     if not words:
         return False
     if text.rstrip().endswith(_DARI):
         return True
+    if reads_as_english(_MISSING_SPACE.sub(" ", text)):
+        return False
     mixed = sum(1 for word in words if _MIXED_CASE.search(word))
     return mixed / len(words) >= 0.5
 
