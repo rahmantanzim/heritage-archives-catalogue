@@ -122,6 +122,7 @@ src/ha_catalogue/
   english.py          # "does this Latin text read as English?" test
   garbled_english.py  # undo English that was wrongly turned into Bengali letters
   cleaning.py         # clean_cell(): the one function readers use to clean text
+  clean_file.py       # clean any uploaded CSV, cell by cell; stores nothing
   ids.py              # parse the many ID formats into catalogue + number
   models.py           # CatalogueItem, SubjectEntry, Issue, ReadResult
   quality.py          # checks across all items (duplicate IDs)
@@ -137,8 +138,10 @@ src/ha_catalogue/
   db.py               # SQLAlchemy tables: items, subjects, issues
   text.py             # search_key(): NFC + casefold, used for load and search
   load.py             # replace all data in one transaction; `python -m ha_catalogue.load`
-  search.py           # search logic (no HTTP), subject-index widening
+  search.py           # search logic (no HTTP): every word must match, phrases first,
+                      #   widened by the subject index
   api.py              # FastAPI app factory: create_app()
+  static/             # demo page served at /; all its words are in text.js
   evaluation.py       # accuracy against the hand-checked set in data/eval/
 migrations/           # Alembic; one file per schema change, never edit published ones
 tests/            # pytest tests, one file per module
@@ -170,6 +173,9 @@ showing they're wrong:
   placed before; `ª¨` is ্র then ্য; 4+ capital letters inside Bijoy are
   English acronyms (RDRS, TMSS) but 2-3 are often Bengali (GK = এক, FY = ঋণ);
   a doubled ু in garbled English is "zz" (Razzaque).
+- A capital after a small letter is only weak evidence of Bijoy. `PhD` and
+  `JesminChowdhury` (missing space) are English: if the text reads as English
+  once the space is put back, it is left alone (Dec 2026, 30 records fixed).
 - Some errors are in the source itself (e.g. `AeR©vfvi`, where the typist put
   the reph on the wrong letter). Flag these for human review. Don't guess.
 
